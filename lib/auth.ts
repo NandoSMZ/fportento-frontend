@@ -1,24 +1,37 @@
-'use server';
+'use client';
 
-import { cookies } from 'next/headers';
+const TOKEN_KEY = 'token';
 
-export async function getToken(): Promise<string | null> {
-  const cookieStore = await cookies();
-  return cookieStore.get('token')?.value ?? null;
+export function getToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(TOKEN_KEY);
 }
 
-export async function setTokenCookie(token: string): Promise<void> {
-  const cookieStore = await cookies();
-  cookieStore.set('token', token, {
-    httpOnly: false, // must be readable by JS to send as Authorization header (cross-origin to backend)
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24, // 24 hours
-    path: '/',
-  });
+export function setToken(token: string): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(TOKEN_KEY, token);
 }
 
-export async function clearTokenCookie(): Promise<void> {
-  const cookieStore = await cookies();
-  cookieStore.delete('token');
+export function clearToken(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+export function getUsernameFromToken(token: string): string {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload.username ?? 'admin';
+  } catch {
+    return 'admin';
+  }
+}
+
+export function isTokenValid(token: string | null): boolean {
+  if (!token) return false;
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload.exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
 }

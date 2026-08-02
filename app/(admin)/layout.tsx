@@ -1,25 +1,12 @@
-import { cookies } from 'next/headers';
+import { AuthGuard } from '@/components/auth-guard';
 import { AdminShell } from '@/components/admin-shell';
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('token')?.value;
-
-  let username = 'admin';
-  if (token) {
-    try {
-      const payload = JSON.parse(
-        Buffer.from(token.split('.')[1], 'base64').toString(),
-      );
-      username = payload.username ?? 'admin';
-    } catch {
-      // ignore
-    }
-  }
-
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--bg-base)]">
-      <AdminShell username={username}>{children}</AdminShell>
+      <AuthGuard>
+        <AdminShell>{children}</AdminShell>
+      </AuthGuard>
     </div>
   );
 }

@@ -1,44 +1,16 @@
-'use server';
+import { authApi } from './api';
+import { setToken, clearToken } from './auth';
 
-import { redirect } from 'next/navigation';
-import { setTokenCookie, clearTokenCookie } from './auth';
-
-export async function loginAction(
-  _prevState: { error?: string } | null,
-  formData: FormData,
-): Promise<{ error?: string } | null> {
-  const username = formData.get('username') as string;
-  const password = formData.get('password') as string;
-
-  if (!username || !password) {
-    return { error: 'Usuario y contraseña son requeridos' };
-  }
-
+export async function loginAction(username: string, password: string): Promise<{ error?: string }> {
   try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}/auth/login`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-        cache: 'no-store',
-      },
-    );
-
-    if (!res.ok) {
-      return { error: 'Credenciales inválidas' };
-    }
-
-    const data = await res.json();
-    await setTokenCookie(data.access_token);
+    const res = await authApi.login(username, password);
+    setToken(res.data.access_token);
+    return {};
   } catch {
-    return { error: 'Error de conexión con el servidor' };
+    return { error: 'Credenciales inválidas' };
   }
-
-  redirect('/dashboard');
 }
 
-export async function logoutAction(): Promise<void> {
-  await clearTokenCookie();
-  redirect('/login');
+export function logoutAction(): void {
+  clearToken();
 }

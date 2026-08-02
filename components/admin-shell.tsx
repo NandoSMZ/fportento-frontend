@@ -1,20 +1,27 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Sidebar } from './sidebar';
 import { logoutAction } from '@/lib/actions';
+import { getToken, getUsernameFromToken } from '@/lib/auth';
 import { Button } from './ui/button';
 import { LogOut, Menu, User, X } from 'lucide-react';
 
 interface AdminShellProps {
-  username: string;
   children: React.ReactNode;
 }
 
-export function AdminShell({ username, children }: AdminShellProps) {
+export function AdminShell({ children }: AdminShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [username, setUsername] = useState('admin');
+  const router = useRouter();
   const pathname = usePathname();
+
+  useEffect(() => {
+    const token = getToken();
+    if (token) setUsername(getUsernameFromToken(token));
+  }, []);
 
   useEffect(() => {
     setSidebarOpen(false);
@@ -50,12 +57,15 @@ export function AdminShell({ username, children }: AdminShellProps) {
               {username}
             </span>
           </div>
-          <form action={logoutAction}>
-            <Button variant="ghost" size="sm" type="submit" className="gap-1.5">
-              <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline">Salir</span>
-            </Button>
-          </form>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-1.5"
+            onClick={() => { logoutAction(); router.push('/login'); }}
+          >
+            <LogOut className="h-4 w-4" />
+            <span className="hidden sm:inline">Salir</span>
+          </Button>
         </div>
       </header>
 
