@@ -124,9 +124,9 @@ export function TicketPrint({ sale }: TicketPrintProps) {
       <div style={{ display: 'none' }}>
         <div ref={ticketRef}>
           <div className="center">
-            <div className="header-name">Ferretería Portento</div>
-            <div className="header-sub">NIT: 000.000.000-0</div>
-            <div className="header-sub">Tel: 000 000 0000</div>
+            <div className="header-name">Ferretería El Portento</div>
+            <div className="header-sub">NIT: 29180186-8</div>
+            <div className="header-sub">Tel: +57 311 777 9026</div>
           </div>
 
           <div className="divider" />
@@ -134,7 +134,7 @@ export function TicketPrint({ sale }: TicketPrintProps) {
           <div className="center">
             <div className="invoice-num">FACTURA #{sale.invoiceNumber}</div>
             <div style={{ fontSize: '10px' }}>{dateStr} {timeStr}</div>
-            <div style={{ fontSize: '10px' }}>Atendido por: {sale.soldBy}</div>
+            <div style={{ fontSize: '10px' }}>Atendido por: Ferreteria El Portento</div>
           </div>
 
           <div className="divider" />
