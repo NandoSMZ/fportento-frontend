@@ -2,10 +2,25 @@ import axios from 'axios';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
+function getTokenFromCookie(): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(/(?:^|;\s*)token=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 export const api = axios.create({
   baseURL: API_BASE,
   headers: { 'Content-Type': 'application/json' },
-  withCredentials: true, // browser sends httpOnly cookie automatically
+  withCredentials: false, // cross-origin: send token as Authorization header instead
+});
+
+// Attach JWT as Bearer header on every request
+api.interceptors.request.use((config) => {
+  const token = getTokenFromCookie();
+  if (token) {
+    config.headers['Authorization'] = `Bearer ${token}`;
+  }
+  return config;
 });
 
 // Redirect to login on 401
@@ -13,7 +28,7 @@ api.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401 && typeof window !== 'undefined') {
-      document.cookie = 'token=; Max-Age=0; path=/';
+      document.cookie = 'token=; Max-Age=0; path=/; SameSite=Lax';
       window.location.href = '/login';
     }
     return Promise.reject(err);

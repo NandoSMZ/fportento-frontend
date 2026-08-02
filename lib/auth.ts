@@ -10,9 +10,9 @@ export async function getToken(): Promise<string | null> {
 export async function setTokenCookie(token: string): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.set('token', token, {
-    httpOnly: true,
+    httpOnly: false, // must be readable by JS to send as Authorization header (cross-origin to backend)
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    sameSite: 'lax',
     maxAge: 60 * 60 * 24, // 24 hours
     path: '/',
   });
