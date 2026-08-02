@@ -6,6 +6,7 @@ import { salesApi } from '@/lib/api';
 import { formatCOP } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { TicketPrint } from '@/components/ticket-print';
 import { Receipt, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const PAGE_SIZE = 20;
@@ -158,7 +159,7 @@ export default function VentasPage() {
               </button>
 
               {expandedId === sale.id && sale.items && (
-                <div className="border-t border-[var(--border)] bg-[var(--bg-base)] px-4 py-3">
+                <div className="border-t border-[var(--border)] bg-[var(--bg-base)] px-4 py-3 space-y-3">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="text-[var(--text-secondary)]">
@@ -181,6 +182,9 @@ export default function VentasPage() {
                       ))}
                     </tbody>
                   </table>
+                  <div className="pt-1">
+                    <TicketPrint sale={sale} />
+                  </div>
                 </div>
               )}
             </div>

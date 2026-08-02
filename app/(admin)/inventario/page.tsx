@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { productsApi, categoriesApi, type Product } from '@/lib/api';
 import { formatCOP } from '@/lib/utils';
@@ -24,11 +25,18 @@ const PAGE_SIZE = 20;
 
 export default function InventarioPage() {
   const qc = useQueryClient();
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [lowStock, setLowStock] = useState(searchParams.get('lowStock') === 'true');
   const [page, setPage] = useState(0);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+
+  useEffect(() => {
+    setLowStock(searchParams.get('lowStock') === 'true');
+  }, [searchParams]);
 
   const { data: categoriesData } = useQuery({
     queryKey: ['categories'],
@@ -36,12 +44,13 @@ export default function InventarioPage() {
   });
 
   const { data, isLoading } = useQuery({
-    queryKey: ['products', search, categoryId, page],
+    queryKey: ['products', search, categoryId, lowStock, page],
     queryFn: () =>
       productsApi
         .getAll({
           search: search || undefined,
           categoryId: categoryId || undefined,
+          lowStock: lowStock || undefined,
           take: PAGE_SIZE,
           skip: page * PAGE_SIZE,
         })
@@ -86,8 +95,8 @@ export default function InventarioPage() {
       </div>
 
       {/* Filters */}
-      <Card className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      <Card className="flex flex-col sm:flex-row gap-3 flex-wrap">
+        <div className="relative flex-1 min-w-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-secondary)]" />
           <input
             className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] pl-9 pr-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
@@ -114,6 +123,25 @@ export default function InventarioPage() {
             </option>
           ))}
         </select>
+        <button
+          onClick={() => {
+            const next = !lowStock;
+            setLowStock(next);
+            setPage(0);
+            const params = new URLSearchParams(searchParams.toString());
+            if (next) params.set('lowStock', 'true');
+            else params.delete('lowStock');
+            router.replace(`/inventario?${params.toString()}`);
+          }}
+          className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
+            lowStock
+              ? 'border-[var(--accent-danger)] bg-[var(--accent-danger)]/10 text-[var(--accent-danger)]'
+              : 'border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-danger)]/50'
+          }`}
+        >
+          <AlertTriangle className="h-4 w-4" />
+          Stock bajo
+        </button>
       </Card>
 
       {/* Content */}

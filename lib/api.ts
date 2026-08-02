@@ -70,9 +70,23 @@ export interface Product {
   updatedAt: string;
 }
 
+export interface LowStockProduct {
+  id: string;
+  name: string;
+  stock: number;
+  minStock: number;
+}
+
+export interface ProductStats {
+  totalProducts: number;
+  lowStockCount: number;
+  lowStockProducts: LowStockProduct[];
+}
+
 export interface GetProductsParams {
   search?: string;
   categoryId?: string;
+  lowStock?: boolean;
   take?: number;
   skip?: number;
   orderBy?: string;
@@ -80,8 +94,7 @@ export interface GetProductsParams {
 }
 
 export const productsApi = {
-  getStats: () =>
-    api.get<{ totalProducts: number; lowStockCount: number }>('/products/stats'),
+  getStats: () => api.get<ProductStats>('/products/stats'),
   getAll: (params?: GetProductsParams) =>
     api.get<{ products: Product[]; total: number }>('/products', { params }),
   getByBarcode: (barcode: string) =>
