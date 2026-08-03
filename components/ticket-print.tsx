@@ -27,48 +27,49 @@ export function TicketPrint({ sale }: TicketPrintProps) {
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: 'Courier New', Courier, monospace;
-      font-size: 12px;
+      font-size: 14px;
+      line-height: 1.4;
       color: #000;
       background: #fff;
       width: 80mm;
-      padding: 4mm 3mm;
+      padding: 5mm 4mm;
     }
     .center { text-align: center; }
     .right  { text-align: right; }
     .bold   { font-weight: bold; }
     .divider {
       border-top: 1px dashed #000;
-      margin: 4px 0;
+      margin: 6px 0;
     }
     .header-name {
-      font-size: 16px;
+      font-size: 20px;
       font-weight: bold;
       text-transform: uppercase;
       letter-spacing: 1px;
     }
     .header-sub {
-      font-size: 10px;
-      margin-top: 2px;
+      font-size: 13px;
+      margin-top: 3px;
     }
     .invoice-num {
-      font-size: 13px;
+      font-size: 16px;
       font-weight: bold;
-      margin: 6px 0 2px;
+      margin: 7px 0 3px;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 4px 0;
+      margin: 5px 0;
     }
     th {
-      font-size: 10px;
+      font-size: 12px;
       text-transform: uppercase;
       border-bottom: 1px solid #000;
-      padding-bottom: 3px;
+      padding-bottom: 4px;
     }
     td {
-      padding: 2px 0;
-      font-size: 11px;
+      padding: 3px 0;
+      font-size: 13px;
       vertical-align: top;
     }
     .td-name  { width: 52%; word-break: break-word; }
@@ -76,23 +77,23 @@ export function TicketPrint({ sale }: TicketPrintProps) {
     .td-price { width: 19%; text-align: right; }
     .td-sub   { width: 19%; text-align: right; }
     .total-row {
-      font-size: 14px;
+      font-size: 17px;
       font-weight: bold;
       border-top: 1px solid #000;
-      padding-top: 4px;
-      margin-top: 4px;
+      padding-top: 5px;
+      margin-top: 5px;
     }
     .footer {
-      font-size: 10px;
-      margin-top: 8px;
+      font-size: 13px;
+      margin-top: 10px;
     }
     .barcode-area {
-      margin: 8px 0 4px;
-      letter-spacing: 4px;
-      font-size: 10px;
+      margin: 10px 0 5px;
+      letter-spacing: 3px;
+      font-size: 13px;
     }
     @media print {
-      body { width: 80mm; margin: 0; padding: 4mm 3mm; }
+      body { width: 80mm; margin: 0; padding: 5mm 4mm; }
       @page { size: 80mm auto; margin: 0; }
     }
   </style>
@@ -133,8 +134,8 @@ export function TicketPrint({ sale }: TicketPrintProps) {
 
           <div className="center">
             <div className="invoice-num">FACTURA #{sale.invoiceNumber}</div>
-            <div style={{ fontSize: '10px' }}>{dateStr} {timeStr}</div>
-            <div style={{ fontSize: '10px' }}>Atendido por: Ferreteria El Portento</div>
+            <div style={{ fontSize: '13px' }}>{dateStr} {timeStr}</div>
+            <div style={{ fontSize: '13px' }}>Atendido por: Ferreteria El Portento</div>
           </div>
 
           <div className="divider" />
