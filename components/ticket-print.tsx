@@ -28,6 +28,7 @@ export function TicketPrint({ sale }: TicketPrintProps) {
     body {
       font-family: 'Courier New', Courier, monospace;
       font-size: 14px;
+      font-weight: bold;
       line-height: 1.4;
       color: #000;
       background: #fff;
